@@ -1,0 +1,83 @@
+/* CanVibe: Tailwind entry file. Compiled to css/tailwind.css by `npm run build:css`. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* A small set of styles Tailwind utilities cannot express cleanly */
+@layer base {
+  :root { --glow: #c6ff3d; }
+  .view[hidden] { display: none !important; }
+  [tabindex="-1"]:focus { outline: none; }
+  /* Visible keyboard focus everywhere (WCAG 2.4.7) */
+  :focus-visible { outline: 3px solid #00b8cc; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important; scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .stage-glow {
+    background-color: var(--glow);
+    transition: background-color .9s ease, opacity .6s ease;
+    filter: blur(70px);
+  }
+  .stage-canvas canvas { display: block; width: 100% !important; height: 100% !important; outline: none; cursor: grab; }
+  .stage-canvas canvas:active { cursor: grabbing; }
+  .stage-canvas canvas:focus-visible { outline: 3px solid #00b8cc; outline-offset: -3px; }
+
+  .skeleton { position: relative; overflow: hidden; }
+  .skeleton::after {
+    content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+    animation: shimmer 1.6s infinite;
+  }
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+  /* Swiper pagination: 10 px dot inside a 24x24 px touch target (WCAG 2.5.8) */
+  .featured-swiper .swiper-pagination-bullet {
+    width: 24px; height: 24px; padding: 7px; margin: 0 2px !important;
+    background: currentColor; background-clip: content-box; opacity: .45;
+  }
+  .featured-swiper .swiper-pagination-bullet-active { background-color: #a8e600; opacity: 1; }
+
+  /* Carousel fallback when Swiper.js fails to load: native horizontal scroll */
+  .swiper-fallback .swiper-wrapper { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 1rem; }
+  .swiper-fallback .swiper-slide { flex: 0 0 min(80%, 300px); scroll-snap-align: start; }
+
+  .noise-bg {
+    background-image: radial-gradient(circle at 20% 10%, rgba(0,229,255,.12), transparent 40%),
+                      radial-gradient(circle at 85% 30%, rgba(198,255,61,.10), transparent 45%),
+                      radial-gradient(circle at 50% 100%, rgba(255,79,139,.10), transparent 50%);
+  }
+  /* AI hero photo: the scrim keeps overlaid text readable in both themes */
+  .hero-photo { object-position: 50% 45%; transform: scaleX(-1); }
+  .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(248,250,252,0) 70%, #f8fafc 100%),
+      linear-gradient(90deg, rgba(248,250,252,.95) 0%, rgba(248,250,252,.9) 45%, rgba(248,250,252,.72) 100%);
+  }
+  .dark .hero-scrim {
+    background:
+      linear-gradient(180deg, rgba(11,11,20,0) 70%, #0b0b14 100%),
+      linear-gradient(90deg, rgba(11,11,20,.92) 0%, rgba(11,11,20,.78) 45%, rgba(11,11,20,.35) 100%);
+  }
+  /* Below lg the text spans the full width, so the scrim stays strong everywhere */
+  @media (max-width: 1023.98px) {
+    .hero-scrim { background: linear-gradient(180deg, rgba(248,250,252,.9) 0%, rgba(248,250,252,.92) 85%, #f8fafc 100%); }
+    .dark .hero-scrim { background: linear-gradient(180deg, rgba(11,11,20,.84) 0%, rgba(11,11,20,.86) 85%, #0b0b14 100%); }
+  }
+  .banner-scrim { background: linear-gradient(0deg, rgba(11,11,20,.92) 0%, rgba(11,11,20,.7) 40%, rgba(11,11,20,.1) 75%); }
+  .field-valid { border-color: #16a34a !important; }
+  .field-invalid { border-color: #dc2626 !important; }
+
+  /* Flavor badges: one color variable per theme keeps text contrast >= 4.5:1 */
+  .flavor-chip { color: var(--chip-light); background-color: var(--chip-bg-light); }
+  .dark .flavor-chip { color: var(--chip-dark); background-color: var(--chip-bg-dark); }
+  .flavor-chip[aria-pressed="true"] { color: #ffffff; background-color: var(--chip-light); }
+  .dark .flavor-chip[aria-pressed="true"] { color: #0b0b14; background-color: var(--chip-dark); }
+  .themed-text { color: var(--t-light); }
+  .dark .themed-text { color: var(--t-dark); }
+}

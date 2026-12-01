@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <!-- ===================== Primary SEO ===================== -->
+  <title>CanVibe | Flavor-First Energy Drink Finder &amp; 3D Digital Shelf</title>
+  <meta name="description" content="CanVibe is a flavor-first energy drink finder. Filter 15 original flavor profiles by taste, sugar, fizz and caffeine, spin a live 3D can, take the Vibe Match quiz and find where to buy in Ukraine." />
+  <meta name="keywords" content="energy drink finder, energy drink flavors, sugar-free energy drink, 3D can preview, flavor quiz, Ukraine, Rozetka, Silpo, Maudau" />
+  <meta name="author" content="CanVibe" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0b0b14" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)" />
+  <meta name="color-scheme" content="dark light" />
+  <link rel="canonical" href="https://canvibe.vercel.app/" />
+
+  <!-- ===================== Open Graph ===================== -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CanVibe" />
+  <meta property="og:title" content="CanVibe | Find Your Energy Drink Flavor Vibe" />
+  <meta property="og:description" content="Filter original energy drink flavor profiles, spin a realistic 3D can and match your mood with the Vibe Match quiz." />
+  <meta property="og:url" content="https://canvibe.vercel.app/" />
+  <meta property="og:image" content="https://canvibe.vercel.app/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="CanVibe: a glowing 3D aluminum energy drink can on a neon flavor shelf" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="uk_UA" />
+
+  <!-- ===================== Twitter Card ===================== -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CanVibe | Find Your Energy Drink Flavor Vibe" />
+  <meta name="twitter:description" content="A flavor-first energy drink finder with a live 3D can, smart filters and a mood quiz." />
+  <meta name="twitter:image" content="https://canvibe.vercel.app/assets/og-image.png" />
+  <meta name="twitter:image:alt" content="CanVibe 3D energy drink can preview" />
+
+  <!-- Inline SVG favicon (no external file needed) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23c6ff3d'/%3E%3Cstop%20offset='1'%20stop-color='%2300e5ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='14'%20y='4'%20width='36'%20height='56'%20rx='9'%20fill='url(%23g)'/%3E%3Cpath%20d='M22%2022l10%2022%2010-22'%20fill='none'%20stroke='%230b0b14'%20stroke-width='6'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Structured data for search engines -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CanVibe",
+    "url": "https://canvibe.vercel.app/",
+    "applicationCategory": "LifestyleApplication",
+    "description": "A flavor-first energy drink finder and interactive 3D digital shelf.",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "UAH" }
+  }
+  </script>
+
+  <!-- Theme bootstrap: runs before paint to avoid a flash of the wrong theme -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('canvibe:theme');
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) document.documentElement.classList.add('dark');
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <!-- Fonts: loaded without blocking the first paint (media="print" swap trick) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700&amp;display=swap" media="print" onload="this.media='all'" />
+
+  <!-- Swiper CSS is only needed below the fold, so it does not block rendering either -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter:wght@400;500;600;700&amp;display=swap" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" />
+  </noscript>
+
+  <!-- Tailwind CSS: compiled from tailwind.config.js + src/input.css (npm run build:css) -->
+  <link rel="stylesheet" href="css/tailwind.css" />
+
+  <!-- Three.js via import map (ES modules from CDN) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <link rel="modulepreload" href="js/app.js" />
+
+  <!-- ===================== Analytics placeholder =====================
+       Analytics only load when a provider is enabled below AND the site is not running on localhost,
+       so local development stays free of 404s and console noise.
+       - Vercel Analytics: set vercel: true after enabling Web Analytics in the Vercel dashboard.
+       - Google Analytics 4: paste your Measurement ID into gaId (format G-XXXXXXX). -->
+  <script>
+    window.CANVIBE_ANALYTICS = { vercel: false, gaId: '' };
+    (function (cfg) {
+      var isLocal = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+      window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      if (isLocal) return;
+      if (cfg.vercel) {
+        var v = document.createElement('script');
+        v.defer = true; v.src = '/_vercel/insights/script.js';
+        document.head.appendChild(v);
+      }
+      if (/^G-[A-Z0-9]+$/.test(cfg.gaId)) {
+        var g = document.createElement('script');
+        g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + cfg.gaId;
+        document.head.appendChild(g);
+        window.gtag('js', new Date());
+        window.gtag('config', cfg.gaId, { anonymize_ip: true });
+      }
+    })(window.CANVIBE_ANALYTICS);
+  </script>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors duration-300 dark:bg-ink-900 dark:text-slate-100 font-sans">
+
+  <!-- ===================== Inline SVG sprite: logo + bespoke flavor badges ===================== -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="cv-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#c6ff3d" />
+        <stop offset="1" stop-color="#00e5ff" />
+      </linearGradient>
+    </defs>
+    <!-- CanVibe logo mark: a can silhouette with a "V" energy wave -->
+    <symbol id="cv-logo" viewBox="0 0 64 64">
+      <rect x="14" y="4" width="36" height="56" rx="9" fill="url(#cv-grad)" />
+      <rect x="18" y="8" width="28" height="3" rx="1.5" fill="#0b0b14" opacity=".35" />
+      <path d="M22 22l10 22 10-22" fill="none" stroke="#0b0b14" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M46 14v36" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".45" />
+    </symbol>
+    <!-- Flavor profile badges (24x24, use currentColor) -->
+    <symbol id="badge-sweet" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3c3 3 6 5.5 6 9a6 6 0 1 1-12 0c0-3.5 3-6 6-9Z" opacity=".25"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3c3 3 6 5.5 6 9a6 6 0 1 1-12 0c0-3.5 3-6 6-9Zm-2.5 10.5a2.5 2.5 0 0 0 2.5 2"/></symbol>
+    <symbol id="badge-sour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity=".2"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10h.01M15.5 10h.01M8.5 16c1-1.2 2.2-1.8 3.5-1.8S14.5 14.8 15.5 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="badge-tart" viewBox="0 0 24 24"><path d="M12 3 4 20h16L12 3Z" fill="currentColor" opacity=".22"/><path d="M12 3 4 20h16L12 3Zm0 6v5m0 3h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="badge-tropical" viewBox="0 0 24 24"><path d="M12 21V11M12 11c-2-3-5-4-8-3 2-3 6-3 8 0 1-3 5-4 8-2-3 0-6 2-8 5Zm0 0c3-1 6 0 7 3-2-1-4-1-7-3Zm0 0c-3-1-6 1-7 4 2-2 4-2 7-4Z" fill="currentColor" fill-opacity=".25" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="badge-citrus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor" opacity=".22"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 5.5v13M5.5 12h13M7.4 7.4l9.2 9.2M16.6 7.4l-9.2 9.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+    <symbol id="badge-creamy" viewBox="0 0 24 24"><path d="M6 10h12l-1.5 10h-9L6 10Z" fill="currentColor" opacity=".22"/><path d="M6 10h12l-1.5 10h-9L6 10Zm0 0c0-2.5 2-4 4-4 .5-1.8 2.5-2.5 4-1.5 1.8.4 3 2 3 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="badge-berry" viewBox="0 0 24 24"><g fill="currentColor" opacity=".25"><circle cx="9" cy="11" r="3"/><circle cx="15" cy="11" r="3"/><circle cx="12" cy="16" r="3"/></g><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="11" r="3"/><circle cx="15" cy="11" r="3"/><circle cx="12" cy="16" r="3"/><path d="M12 8c0-2 1-3.5 3-4" stroke-linecap="round"/></g></symbol>
+  </svg>
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-volt-400 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-900">Skip to content</a>
+
+  <!-- ===================== Header / Navigation ===================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/75 backdrop-blur-xl dark:border-white/5 dark:bg-ink-900/75">
+    <nav class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <a href="#home" class="flex items-center gap-2.5" aria-label="CanVibe home">
+        <svg class="h-9 w-9" aria-hidden="true"><use href="#cv-logo" /></svg>
+        <span class="font-display text-2xl tracking-wide">Can<span class="bg-gradient-to-r from-lime-700 to-aqua-700 bg-clip-text text-transparent dark:from-volt-400 dark:to-aqua-400">Vibe</span></span>
+      </a>
+
+      <ul class="hidden items-center gap-1 md:flex" id="desktop-nav">
+        <li><a data-nav="home" href="#home" class="nav-link rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Home</a></li>
+        <li><a data-nav="catalog" href="#catalog" class="nav-link rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Flavor Finder</a></li>
+        <li><a data-nav="about" href="#about" class="nav-link rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Flavor Science</a></li>
+        <li><a data-nav="contact" href="#contact" class="nav-link rounded-full px-4 py-2 text-sm font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">Suggest a Flavor</a></li>
+      </ul>
+
+      <div class="flex items-center gap-2">
+        <button type="button" data-open-quiz class="hidden items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-ink-700 dark:bg-volt-400 dark:text-ink-900 dark:hover:bg-volt-300 sm:inline-flex">
+          <i data-lucide="wand-sparkles" class="h-4 w-4"></i> Vibe Match
+        </button>
+        <button type="button" id="theme-toggle" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-white/10 dark:text-slate-200 dark:hover:bg-white/5" aria-label="Toggle dark mode" aria-pressed="false">
+          <i data-lucide="sun" class="hidden h-5 w-5 dark:block"></i>
+          <i data-lucide="moon" class="block h-5 w-5 dark:hidden"></i>
+        </button>
+        <button type="button" id="menu-toggle" class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 text-slate-700 dark:border-white/10 dark:text-slate-200 md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile navigation -->
+    <div id="mobile-nav" class="hidden border-t border-slate-200 px-4 pb-4 pt-2 dark:border-white/5 md:hidden">
+      <ul class="flex flex-col gap-1">
+        <li><a data-nav="home" href="#home" class="nav-link block rounded-xl px-4 py-3 font-semibold">Home</a></li>
+        <li><a data-nav="catalog" href="#catalog" class="nav-link block rounded-xl px-4 py-3 font-semibold">Flavor Finder</a></li>
+        <li><a data-nav="about" href="#about" class="nav-link block rounded-xl px-4 py-3 font-semibold">Flavor Science</a></li>
+        <li><a data-nav="contact" href="#contact" class="nav-link block rounded-xl px-4 py-3 font-semibold">Suggest a Flavor</a></li>
+        <li><button type="button" data-open-quiz class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-volt-400 px-4 py-3 font-semibold text-ink-900"><i data-lucide="wand-sparkles" class="h-4 w-4"></i> Take the Vibe Match quiz</button></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="outline-none">
+
+    <!-- =============================================================
+         VIEW 1: HOME
+         ============================================================= -->
+    <section id="view-home" class="view" data-view="home" aria-labelledby="home-title">
+      <!-- Hero -->
+      <div class="noise-bg relative isolate overflow-hidden">
+        <img src="assets/hero-firefly-1376.webp" srcset="assets/hero-firefly-768.webp 768w, assets/hero-firefly-1376.webp 1376w" sizes="100vw" width="1376" height="768" fetchpriority="high" decoding="async" class="hero-photo absolute inset-0 -z-20 h-full w-full object-cover" alt="AI-generated photo (Adobe Firefly): an unbranded aluminum energy drink can covered in water droplets, tilted above a glossy black floor with lime and cyan rim light and a soft pink haze" />
+        <div class="hero-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 md:pt-16 lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pb-20">
+          <div class="animate-fade-up">
+            <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-slate-300/70 bg-white/60 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+              <i data-lucide="sparkles" class="h-3.5 w-3.5 text-lime-700 dark:text-volt-400"></i> Flavor-first digital shelf
+            </p>
+            <h1 id="home-title" class="font-display text-5xl uppercase leading-[0.95] tracking-wide sm:text-6xl xl:text-7xl">
+              Find the can that<br />
+              <span class="bg-gradient-to-r from-lime-700 via-aqua-700 to-berry-700 bg-clip-text text-transparent dark:from-volt-400 dark:via-aqua-400 dark:to-berry-400">matches your vibe.</span>
+            </h1>
+            <p class="mt-5 max-w-xl text-lg text-slate-600 dark:text-slate-300">
+              Skip the guesswork at the fridge. Filter energy drinks by how they actually taste: sweet, sour, tropical, creamy and more. Then spin every can in 3D before you buy.
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <button type="button" data-open-quiz class="inline-flex items-center gap-2 rounded-full bg-volt-400 px-6 py-3.5 font-bold text-ink-900 shadow-glow transition hover:-translate-y-0.5 hover:bg-volt-300">
+                <i data-lucide="wand-sparkles" class="h-5 w-5"></i> Take the 30-second quiz
+              </button>
+              <a href="#catalog" class="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3.5 font-bold transition hover:-translate-y-0.5 hover:border-slate-900 dark:border-white/15 dark:hover:border-white">
+                Browse all flavors <i data-lucide="arrow-right" class="h-5 w-5"></i>
+              </a>
+            </div>
+            <dl class="mt-10 grid max-w-md grid-cols-3 gap-4">
+              <div><dt class="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400">Flavors</dt><dd class="font-display text-3xl" id="stat-count">15</dd></div>
+              <div><dt class="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400">Profiles</dt><dd class="font-display text-3xl">7</dd></div>
+              <div><dt class="text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400">Retailers</dt><dd class="font-display text-3xl">3</dd></div>
+            </dl>
+          </div>
+
+          <!-- Featured 3D can -->
+          <figure class="relative mx-auto aspect-square w-full max-w-[560px]">
+            <div class="stage-glow pointer-events-none absolute inset-[18%] rounded-full opacity-70" id="hero-glow" aria-hidden="true"></div>
+            <div id="hero-stage" class="stage-canvas relative h-full w-full" role="img" aria-label="Interactive 3D preview of the featured energy drink can. Drag to rotate."></div>
+            <figcaption class="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white/80 px-4 py-2 text-sm font-semibold shadow-card backdrop-blur dark:border-white/10 dark:bg-ink-800/80">
+              <span class="h-2.5 w-2.5 rounded-full" id="hero-dot" style="background:#c6ff3d"></span>
+              <span id="hero-name">Loading featured can</span>
+              <span class="text-slate-600 dark:text-slate-400" aria-hidden="true">·</span>
+              <span id="hero-drag-hint" class="inline-flex items-center gap-1 text-slate-600 dark:text-slate-400"><i data-lucide="move-3d" class="h-4 w-4"></i> Drag me</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Featured carousel -->
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div class="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <h2 class="font-display text-3xl uppercase tracking-wide sm:text-4xl">Featured on the shelf</h2>
+            <p class="mt-1 text-slate-600 dark:text-slate-400">Top-rated flavors from the CanVibe community.</p>
+          </div>
+          <div class="hidden gap-2 sm:flex">
+            <button type="button" class="featured-prev grid h-11 w-11 place-items-center rounded-full border border-slate-300 transition hover:bg-slate-100 dark:border-white/15 dark:hover:bg-white/5" aria-label="Previous featured drink"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>
+            <button type="button" class="featured-next grid h-11 w-11 place-items-center rounded-full border border-slate-300 transition hover:bg-slate-100 dark:border-white/15 dark:hover:bg-white/5" aria-label="Next featured drink"><i data-lucide="chevron-right" class="h-5 w-5"></i></button>
+          </div>
+        </div>
+        <div class="swiper featured-swiper !pb-12" role="region" aria-roledescription="carousel" aria-label="Featured drinks carousel">
+          <div class="swiper-wrapper" id="featured-wrapper">
+            <!-- Skeleton slides are rendered by app.js while data loads -->
+          </div>
+          <div class="swiper-pagination text-slate-600 dark:text-slate-400"></div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+        <div class="grid gap-4 md:grid-cols-3">
+          <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800">
+            <span class="grid h-12 w-12 place-items-center rounded-2xl bg-volt-400/20 text-lime-700 dark:text-volt-400"><i data-lucide="sliders-horizontal" class="h-6 w-6"></i></span>
+            <h3 class="mt-4 text-lg font-bold">Filter by taste, not hype</h3>
+            <p class="mt-1 text-slate-600 dark:text-slate-400">Seven flavor profiles, sugar, fizz and caffeine filters with instant results.</p>
+          </article>
+          <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800">
+            <span class="grid h-12 w-12 place-items-center rounded-2xl bg-aqua-500/20 text-aqua-700 dark:text-aqua-400"><i data-lucide="rotate-3d" class="h-6 w-6"></i></span>
+            <h3 class="mt-4 text-lg font-bold">Spin it in 3D</h3>
+            <p class="mt-1 text-slate-600 dark:text-slate-400">Every label is generated live and wrapped on a realistic aluminum can.</p>
+          </article>
+          <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800">
+            <span class="grid h-12 w-12 place-items-center rounded-2xl bg-berry-400/20 text-berry-700 dark:text-berry-400"><i data-lucide="shopping-cart" class="h-6 w-6"></i></span>
+            <h3 class="mt-4 text-lg font-bold">Know where to buy</h3>
+            <p class="mt-1 text-slate-600 dark:text-slate-400">One tap searches Rozetka, Silpo and Maudau with estimated UAH prices.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         VIEW 2: FLAVOR FINDER & 3D CATALOG
+         ============================================================= -->
+    <section id="view-catalog" class="view" data-view="catalog" aria-labelledby="catalog-title" hidden>
+      <div class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+        <header class="relative isolate mb-6 flex min-h-[220px] flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[2rem] border border-slate-200 bg-ink-900 px-6 pb-6 pt-24 dark:border-white/5 sm:min-h-[280px] sm:px-8">
+          <img src="assets/shelf-firefly-1440.webp" srcset="assets/shelf-firefly-720.webp 720w, assets/shelf-firefly-1440.webp 1440w" sizes="(min-width: 1280px) 1216px, 100vw" width="1440" height="398" loading="lazy" decoding="async" id="catalog-banner" class="absolute inset-0 -z-20 h-full w-full object-cover" alt="AI-generated banner (Adobe Firefly): a floating glass shelf with neon underglow holding a row of unbranded aluminum cans in orange, pink, violet, blue, lime, brown and silver finishes" />
+          <div class="banner-scrim absolute inset-0 -z-10" aria-hidden="true"></div>
+          <div>
+            <h1 id="catalog-title" class="font-display text-4xl uppercase tracking-wide text-white sm:text-5xl">Flavor Finder</h1>
+            <p class="mt-1 text-slate-200">Pick a can to load it onto the 3D stage. Drag to inspect every side.</p>
+          </div>
+          <button type="button" data-open-quiz class="inline-flex items-center gap-2 rounded-full border border-white/40 bg-ink-900/60 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15">
+            <i data-lucide="wand-sparkles" class="h-4 w-4 text-volt-400"></i> Vibe Match quiz
+          </button>
+        </header>
+
+        <!-- 3D stage + active drink panel -->
+        <div class="grid gap-6 lg:grid-cols-12" id="stage-section">
+          <div class="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-gradient-to-b from-white to-slate-100 dark:border-white/5 dark:from-ink-800 dark:to-ink-950 lg:col-span-7">
+            <div class="stage-glow pointer-events-none absolute left-1/2 top-1/2 h-[60%] w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-80" id="catalog-glow" aria-hidden="true"></div>
+            <div id="catalog-stage" class="stage-canvas relative h-[420px] w-full sm:h-[520px]" role="img" aria-label="Interactive 3D can. Drag to rotate 360 degrees."></div>
+            <div class="pointer-events-none absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-slate-600 backdrop-blur dark:bg-black/30 dark:text-slate-300">
+              <i data-lucide="mouse-pointer-2" class="h-3.5 w-3.5"></i> Drag to rotate · auto-spins when idle
+            </div>
+          </div>
+
+          <aside class="flex flex-col rounded-[2rem] border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800 lg:col-span-5" id="active-panel" aria-live="polite">
+            <!-- Rendered by app.js -->
+            <div class="space-y-4">
+              <div class="skeleton h-6 w-24 rounded-full bg-slate-200 dark:bg-white/10"></div>
+              <div class="skeleton h-12 w-3/4 rounded-xl bg-slate-200 dark:bg-white/10"></div>
+              <div class="skeleton h-20 w-full rounded-xl bg-slate-200 dark:bg-white/10"></div>
+              <div class="skeleton h-28 w-full rounded-xl bg-slate-200 dark:bg-white/10"></div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Filters + results -->
+        <div class="mt-10 grid gap-6 pb-20 lg:grid-cols-12">
+          <!-- Mobile filter toggle -->
+          <button type="button" id="filters-toggle" class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-5 py-3 font-semibold dark:border-white/5 dark:bg-ink-800 lg:hidden" aria-expanded="false" aria-controls="filters-panel">
+            <span class="inline-flex items-center gap-2"><i data-lucide="sliders-horizontal" class="h-5 w-5"></i> Filters <span id="active-filter-count" class="rounded-full bg-volt-400 px-2 text-xs text-ink-900"></span></span>
+            <i data-lucide="chevron-right" class="h-5 w-5 transition-transform" id="filters-chevron"></i>
+          </button>
+
+          <form id="filters-panel" class="hidden h-max space-y-6 rounded-[2rem] border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800 lg:sticky lg:top-24 lg:col-span-3 lg:block" aria-label="Drink filters" novalidate>
+            <fieldset>
+              <legend class="mb-3 text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Flavor profile</legend>
+              <div class="flex flex-wrap gap-2" id="profile-filters"><!-- chips rendered by app.js --></div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="mb-3 text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Sugar</legend>
+              <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-ink-900" role="radiogroup">
+                <label class="cursor-pointer"><input type="radio" name="sugar" value="all" class="peer sr-only" checked /><span class="block rounded-xl py-2 text-center text-sm font-semibold text-slate-600 dark:text-slate-400 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-aqua-500 dark:peer-checked:bg-ink-700 dark:peer-checked:text-white">All</span></label>
+                <label class="cursor-pointer"><input type="radio" name="sugar" value="free" class="peer sr-only" /><span class="block rounded-xl py-2 text-center text-sm font-semibold text-slate-600 dark:text-slate-400 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-aqua-500 dark:peer-checked:bg-ink-700 dark:peer-checked:text-white">Zero</span></label>
+                <label class="cursor-pointer"><input type="radio" name="sugar" value="regular" class="peer sr-only" /><span class="block rounded-xl py-2 text-center text-sm font-semibold text-slate-600 dark:text-slate-400 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-aqua-500 dark:peer-checked:bg-ink-700 dark:peer-checked:text-white">Regular</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="mb-3 text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Carbonation</legend>
+              <div class="grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1 dark:bg-ink-900" role="radiogroup">
+                <label class="cursor-pointer"><input type="radio" name="carbonation" value="all" class="peer sr-only" checked /><span class="block rounded-xl py-2 text-center text-sm font-semibold text-slate-600 dark:text-slate-400 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-aqua-500 dark:peer-checked:bg-ink-700 dark:peer-checked:text-white">All</span></label>
+                <label class="cursor-pointer"><input type="radio" name="carbonation" value="sparkling" class="peer sr-only" /><span class="block rounded-xl py-2 text-center text-sm font-semibold text-slate-600 dark:text-slate-400 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-aqua-500 dark:peer-checked:bg-ink-700 dark:peer-checked:text-white">Fizzy</span></label>
+                <label class="cursor-pointer"><input type="radio" name="carbonation" value="still" class="peer sr-only" /><span class="block rounded-xl py-2 text-center text-sm font-semibold text-slate-600 dark:text-slate-400 peer-checked:bg-white peer-checked:text-slate-900 peer-checked:shadow peer-focus-visible:ring-2 peer-focus-visible:ring-aqua-500 dark:peer-checked:bg-ink-700 dark:peer-checked:text-white">Still</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend class="mb-3 text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Caffeine level</legend>
+              <div class="space-y-2">
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-white/5"><input type="checkbox" name="caffeine" value="low" class="h-4 w-4 rounded border-slate-300 text-volt-500 focus:ring-volt-400 dark:border-white/20 dark:bg-ink-900" /><span class="flex-1 text-sm font-medium">Low</span><span class="text-xs text-slate-600 dark:text-slate-400">≤ 120 mg</span></label>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-white/5"><input type="checkbox" name="caffeine" value="medium" class="h-4 w-4 rounded border-slate-300 text-volt-500 focus:ring-volt-400 dark:border-white/20 dark:bg-ink-900" /><span class="flex-1 text-sm font-medium">Medium</span><span class="text-xs text-slate-600 dark:text-slate-400">121–150 mg</span></label>
+                <label class="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-50 dark:hover:bg-white/5"><input type="checkbox" name="caffeine" value="high" class="h-4 w-4 rounded border-slate-300 text-volt-500 focus:ring-volt-400 dark:border-white/20 dark:bg-ink-900" /><span class="flex-1 text-sm font-medium">High</span><span class="text-xs text-slate-600 dark:text-slate-400">&gt; 150 mg</span></label>
+              </div>
+            </fieldset>
+
+            <button type="button" id="reset-filters" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 py-2.5 text-sm font-semibold transition hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5">
+              <i data-lucide="filter-x" class="h-4 w-4"></i> Reset filters
+            </button>
+          </form>
+
+          <div class="lg:col-span-9">
+            <!-- Toolbar -->
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <label class="relative flex-1">
+                <span class="sr-only">Search drinks</span>
+                <i data-lucide="search" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+                <input id="search-input" type="search" autocomplete="off" placeholder="Search mango, berry, zero sugar..." class="w-full rounded-2xl border-slate-200 bg-white py-3 pl-12 pr-4 text-base focus:border-aqua-500 focus:ring-aqua-500 dark:border-white/10 dark:bg-ink-800 dark:placeholder:text-slate-400" />
+              </label>
+              <label class="relative flex items-center gap-2">
+                <span class="sr-only">Sort by</span>
+                <i data-lucide="arrow-up-down" class="pointer-events-none absolute left-4 h-4 w-4 text-slate-400"></i>
+                <select id="sort-select" class="w-full rounded-2xl border-slate-200 bg-white py-3 pl-11 pr-10 text-sm font-semibold focus:border-aqua-500 focus:ring-aqua-500 dark:border-white/10 dark:bg-ink-800 sm:w-56">
+                  <option value="rating">Top rated</option>
+                  <option value="sweet-desc">Sweetest first</option>
+                  <option value="sweet-asc">Least sweet first</option>
+                  <option value="caffeine-desc">Most caffeine</option>
+                  <option value="caffeine-asc">Least caffeine</option>
+                  <option value="name">Name A–Z</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Quiz result banner -->
+            <div id="quiz-banner" class="mt-4 hidden items-center justify-between gap-3 rounded-2xl border border-volt-400/50 bg-volt-400/10 px-5 py-3" role="status"></div>
+
+            <p id="results-count" class="mt-4 text-sm font-medium text-slate-600 dark:text-slate-400" aria-live="polite"></p>
+
+            <div id="drink-grid" class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" role="region" aria-label="Drink results">
+              <!-- Cards / skeletons rendered by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         VIEW 3: ABOUT & FLAVOR SCIENCE
+         ============================================================= -->
+    <section id="view-about" class="view" data-view="about" aria-labelledby="about-title" hidden>
+      <!-- Custom SVG banner -->
+      <div class="relative overflow-hidden bg-ink-900 text-white">
+        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="about-wave" x1="0" x2="1">
+              <stop offset="0" stop-color="#c6ff3d" />
+              <stop offset=".5" stop-color="#00e5ff" />
+              <stop offset="1" stop-color="#ff4f8b" />
+            </linearGradient>
+            <radialGradient id="about-bubble" cx=".35" cy=".35" r=".7">
+              <stop offset="0" stop-color="#fff" stop-opacity=".8" />
+              <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="360" fill="#0b0b14" />
+          <path d="M0 250 C 240 170, 420 330, 720 240 S 1200 150, 1440 230 L1440 360 L0 360Z" fill="url(#about-wave)" opacity=".18" />
+          <path d="M0 290 C 300 220, 520 360, 800 280 S 1240 220, 1440 280" fill="none" stroke="url(#about-wave)" stroke-width="3" opacity=".8" />
+          <path d="M0 210 C 280 140, 500 290, 760 200 S 1180 110, 1440 190" fill="none" stroke="url(#about-wave)" stroke-width="1.5" opacity=".45" />
+          <g fill="url(#about-bubble)">
+            <circle cx="120" cy="90" r="18" /><circle cx="260" cy="60" r="8" /><circle cx="1180" cy="80" r="22" />
+            <circle cx="1320" cy="140" r="10" /><circle cx="980" cy="50" r="6" /><circle cx="520" cy="70" r="12" />
+          </g>
+        </svg>
+        <div class="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
+          <p class="text-sm font-semibold uppercase tracking-[0.3em] text-volt-400">About the project</p>
+          <h1 id="about-title" class="mt-3 max-w-3xl font-display text-5xl uppercase leading-none tracking-wide sm:text-6xl">The science of <span class="text-aqua-400">flavor vibes</span></h1>
+          <p class="mt-5 max-w-2xl text-lg text-slate-300">CanVibe is an independent, educational digital shelf that sorts energy drinks by how they taste, so you can find a new favorite without buying a fridge full of experiments.</p>
+        </div>
+      </div>
+
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <h2 class="font-display text-3xl uppercase tracking-wide sm:text-4xl">How we categorize flavor</h2>
+        <p class="mt-2 max-w-3xl text-slate-600 dark:text-slate-400">Every drink is tagged with one or more of seven flavor profiles, inspired by the basic tastes and the aroma families food scientists use in sensory panels.</p>
+        <div id="profile-science" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><!-- rendered by app.js --></div>
+
+        <div class="mt-14 grid gap-6 lg:grid-cols-3">
+          <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800">
+            <i data-lucide="candy" class="h-7 w-7 text-berry-700 dark:text-berry-400"></i>
+            <h3 class="mt-3 text-lg font-bold">Sweetness scale (1–10)</h3>
+            <p class="mt-2 text-slate-600 dark:text-slate-400">A perceived-sweetness score, not grams of sugar. Zero-sugar drinks can still taste sweet thanks to sweeteners like sucralose, so we rate the taste you actually experience.</p>
+          </article>
+          <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800">
+            <i data-lucide="zap" class="h-7 w-7 text-lime-700 dark:text-volt-400"></i>
+            <h3 class="mt-3 text-lg font-bold">Caffeine levels</h3>
+            <p class="mt-2 text-slate-600 dark:text-slate-400">Low is 120 mg or less per 0.5 L can, medium is 121–150 mg and high is above 150 mg. Most adults should stay under 400 mg per day. These drinks are not recommended for children, pregnant women or people sensitive to caffeine.</p>
+          </article>
+          <article class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-white/5 dark:bg-ink-800">
+            <i data-lucide="droplets" class="h-7 w-7 text-aqua-700 dark:text-aqua-400"></i>
+            <h3 class="mt-3 text-lg font-bold">Sparkling vs. still</h3>
+            <p class="mt-2 text-slate-600 dark:text-slate-400">Carbonation adds a carbonic "bite" that amplifies sourness and citrus. Still drinks, such as teas and lattes, feel rounder and creamier on the palate.</p>
+          </article>
+        </div>
+
+        <!-- IP / trademark disclaimer -->
+        <aside class="mt-14 rounded-3xl border-2 border-dashed border-amber-400/70 bg-amber-50 p-6 dark:bg-amber-400/5 sm:p-8" aria-labelledby="disclaimer-title">
+          <div class="flex items-start gap-4">
+            <i data-lucide="shield-check" class="mt-1 h-7 w-7 flex-none text-amber-500"></i>
+            <div>
+              <h2 id="disclaimer-title" class="text-xl font-bold">Independent fan and educational catalog: IP &amp; trademark disclaimer</h2>
+              <p class="mt-2 text-slate-700 dark:text-slate-300">CanVibe is an independent fan project created for educational and portfolio purposes. It is not affiliated with, endorsed by, sponsored by or connected to any beverage manufacturer, distributor or retailer.</p>
+              <p class="mt-2 text-slate-700 dark:text-slate-300">All drink names, label artwork, descriptions and logos shown here are original, fictional creations. Flavor profiles are loosely inspired by popular flavor styles on the market, but no real product names, logos or trade dress are used. Any product names, trademarks or brands mentioned by retailers belong to their respective owners.</p>
+              <p class="mt-2 text-slate-700 dark:text-slate-300">"Where to Buy" links open a general search on third-party stores. Prices are estimates in UAH and may not reflect current store prices or availability. Please drink responsibly.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =============================================================
+         VIEW 4: SUGGEST A FLAVOR / CONTACT
+         ============================================================= -->
+    <section id="view-contact" class="view" data-view="contact" aria-labelledby="contact-title" hidden>
+      <div class="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-12 lg:px-8">
+        <div class="lg:col-span-5">
+          <h1 id="contact-title" class="font-display text-5xl uppercase leading-none tracking-wide">Suggest a <span class="bg-gradient-to-r from-lime-700 to-aqua-700 bg-clip-text text-transparent dark:from-volt-400 dark:to-aqua-400">flavor</span></h1>
+          <p class="mt-4 text-lg text-slate-600 dark:text-slate-400">Dreamed up a combo the shelf is missing? Found a bug? Tell us. Every suggestion is read by a human.</p>
+
+          <!-- Custom SVG banner -->
+          <svg class="mt-8 w-full rounded-3xl" viewBox="0 0 480 260" role="img" aria-label="Illustration of three stylized energy drink cans with bubbles">
+            <defs>
+              <linearGradient id="ct-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13131f"/><stop offset="1" stop-color="#1c1c2b"/></linearGradient>
+              <linearGradient id="ct-can1" x1="0" x2="1"><stop offset="0" stop-color="#a8e600"/><stop offset=".5" stop-color="#ddff85"/><stop offset="1" stop-color="#8fc400"/></linearGradient>
+              <linearGradient id="ct-can2" x1="0" x2="1"><stop offset="0" stop-color="#00b8cc"/><stop offset=".5" stop-color="#7ff4ff"/><stop offset="1" stop-color="#0098aa"/></linearGradient>
+              <linearGradient id="ct-can3" x1="0" x2="1"><stop offset="0" stop-color="#e0306f"/><stop offset=".5" stop-color="#ff8fb5"/><stop offset="1" stop-color="#c41f5a"/></linearGradient>
+              <linearGradient id="ct-rim" x1="0" x2="1"><stop offset="0" stop-color="#8a94a3"/><stop offset=".5" stop-color="#f1f5f9"/><stop offset="1" stop-color="#8a94a3"/></linearGradient>
+            </defs>
+            <rect width="480" height="260" rx="28" fill="url(#ct-bg)"/>
+            <g opacity=".5" fill="#fff"><circle cx="60" cy="50" r="5"/><circle cx="420" cy="40" r="7"/><circle cx="440" cy="120" r="3"/><circle cx="40" cy="190" r="4"/><circle cx="380" cy="200" r="5"/></g>
+            <g transform="translate(110 60) rotate(-10)"><rect x="0" y="10" width="70" height="150" rx="14" fill="url(#ct-can2)"/><rect x="6" y="0" width="58" height="16" rx="6" fill="url(#ct-rim)"/><path d="M15 70l20 40 20-40" stroke="#0b0b14" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+            <g transform="translate(205 40)"><rect x="0" y="12" width="76" height="170" rx="15" fill="url(#ct-can1)"/><rect x="6" y="0" width="64" height="18" rx="6" fill="url(#ct-rim)"/><path d="M16 80l22 44 22-44" stroke="#0b0b14" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="38" y="160" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="16" fill="#0b0b14">NEW?</text></g>
+            <g transform="translate(305 62) rotate(10)"><rect x="0" y="10" width="70" height="150" rx="14" fill="url(#ct-can3)"/><rect x="6" y="0" width="58" height="16" rx="6" fill="url(#ct-rim)"/><path d="M15 70l20 40 20-40" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+          </svg>
+
+          <ul class="mt-8 space-y-3 text-slate-600 dark:text-slate-400">
+            <li class="flex items-center gap-3"><i data-lucide="lightbulb" class="h-5 w-5 text-lime-700 dark:text-volt-400"></i> Top community ideas get a concept label on the shelf.</li>
+            <li class="flex items-center gap-3"><i data-lucide="lock" class="h-5 w-5 text-aqua-700 dark:text-aqua-400"></i> Demo form: only your flavor idea is kept, never your contact details.</li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="contact-form" class="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-card dark:border-white/5 dark:bg-ink-800 sm:p-8" novalidate aria-describedby="form-status">
+            <div class="grid gap-5 sm:grid-cols-2">
+              <div class="sm:col-span-2" data-field="fullName">
+                <label for="fullName" class="mb-1.5 block text-sm font-semibold">Full name <span class="text-berry-700 dark:text-berry-400" aria-hidden="true">*</span></label>
+                <div class="relative">
+                  <i data-lucide="user" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+                  <input id="fullName" name="fullName" type="text" autocomplete="name" required maxlength="60" placeholder="Olena Kovalenko" aria-describedby="fullName-msg" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 py-3 pl-12 pr-11 focus:border-aqua-500 focus:ring-0 placeholder:text-slate-500 dark:border-white/10 dark:bg-ink-900 dark:placeholder:text-slate-400" />
+                  <span class="field-icon pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"></span>
+                </div>
+                <p id="fullName-msg" class="field-msg mt-1.5 min-h-[1.25rem] text-sm" aria-live="polite"></p>
+              </div>
+
+              <div data-field="email">
+                <label for="email" class="mb-1.5 block text-sm font-semibold">Email <span class="text-berry-700 dark:text-berry-400" aria-hidden="true">*</span></label>
+                <div class="relative">
+                  <i data-lucide="mail" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+                  <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="email-msg" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 py-3 pl-12 pr-11 focus:border-aqua-500 focus:ring-0 placeholder:text-slate-500 dark:border-white/10 dark:bg-ink-900 dark:placeholder:text-slate-400" />
+                  <span class="field-icon pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"></span>
+                </div>
+                <p id="email-msg" class="field-msg mt-1.5 min-h-[1.25rem] text-sm" aria-live="polite"></p>
+              </div>
+
+              <div data-field="phone">
+                <label for="phone" class="mb-1.5 block text-sm font-semibold">Ukrainian phone <span class="text-berry-700 dark:text-berry-400" aria-hidden="true">*</span></label>
+                <div class="relative">
+                  <i data-lucide="phone" class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"></i>
+                  <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="19" placeholder="+380 (XX) XXX-XX-XX" aria-describedby="phone-msg" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 py-3 pl-12 pr-11 tabular-nums focus:border-aqua-500 focus:ring-0 placeholder:text-slate-500 dark:border-white/10 dark:bg-ink-900 dark:placeholder:text-slate-400" />
+                  <span class="field-icon pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"></span>
+                </div>
+                <p id="phone-msg" class="field-msg mt-1.5 min-h-[1.25rem] text-sm" aria-live="polite"></p>
+              </div>
+
+              <div data-field="category">
+                <label for="category" class="mb-1.5 block text-sm font-semibold">Favorite flavor category <span class="text-berry-700 dark:text-berry-400" aria-hidden="true">*</span></label>
+                <div class="relative">
+                  <select id="category" name="category" required aria-describedby="category-msg" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 py-3 pl-4 pr-10 focus:border-aqua-500 focus:ring-0 placeholder:text-slate-500 dark:border-white/10 dark:bg-ink-900 dark:placeholder:text-slate-400">
+                    <option value="">Choose a category</option>
+                    <option value="sweet">Sweet</option>
+                    <option value="sour">Sour</option>
+                    <option value="tart">Tart</option>
+                    <option value="tropical">Tropical</option>
+                    <option value="citrus">Citrus</option>
+                    <option value="creamy">Creamy</option>
+                    <option value="berry">Berry</option>
+                  </select>
+                </div>
+                <p id="category-msg" class="field-msg mt-1.5 min-h-[1.25rem] text-sm" aria-live="polite"></p>
+              </div>
+
+              <div data-field="flavorName">
+                <label for="flavorName" class="mb-1.5 block text-sm font-semibold">Flavor idea name <span class="font-normal text-slate-600 dark:text-slate-400">(optional)</span></label>
+                <div class="relative">
+                  <input id="flavorName" name="flavorName" type="text" maxlength="40" placeholder="Cherry Cola Comet" aria-describedby="flavorName-msg" class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 py-3 pl-4 pr-11 focus:border-aqua-500 focus:ring-0 placeholder:text-slate-500 dark:border-white/10 dark:bg-ink-900 dark:placeholder:text-slate-400" />
+                  <span class="field-icon pointer-events-none absolute right-4 top-1/2 -translate-y-1/2"></span>
+                </div>
+                <p id="flavorName-msg" class="field-msg mt-1.5 min-h-[1.25rem] text-sm" aria-live="polite"></p>
+              </div>
+
+              <div class="sm:col-span-2" data-field="message">
+                <div class="mb-1.5 flex items-center justify-between">
+                  <label for="message" class="block text-sm font-semibold">Message <span class="text-berry-700 dark:text-berry-400" aria-hidden="true">*</span></label>
+                  <span id="message-counter" class="text-xs tabular-nums text-slate-600 dark:text-slate-400">0 / 500</span>
+                </div>
+                <textarea id="message" name="message" rows="5" required maxlength="500" placeholder="Describe the taste: fruits, sweetness, fizz, the mood it fits..." aria-describedby="message-msg" class="w-full resize-y rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 focus:border-aqua-500 focus:ring-0 placeholder:text-slate-500 dark:border-white/10 dark:bg-ink-900 dark:placeholder:text-slate-400"></textarea>
+                <p id="message-msg" class="field-msg mt-1.5 min-h-[1.25rem] text-sm" aria-live="polite"></p>
+              </div>
+
+              <!-- Honeypot field for bots: hidden from people and assistive tech -->
+              <div class="hidden" aria-hidden="true">
+                <label for="website">Website</label>
+                <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-col-reverse items-start justify-between gap-4 sm:flex-row sm:items-center">
+              <p id="form-status" class="text-sm text-slate-600 dark:text-slate-400" aria-live="polite">All fields marked * are required. This demo form does not send or store your contact details.</p>
+              <button id="submit-btn" type="submit" disabled class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-volt-400 px-7 py-3.5 font-bold text-ink-900 transition hover:bg-volt-300 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto">
+                <i data-lucide="send" class="h-5 w-5"></i> <span>Send suggestion</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer class="border-t border-slate-200 dark:border-white/5">
+    <div class="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <div class="flex items-center gap-3">
+        <svg class="h-8 w-8" aria-hidden="true"><use href="#cv-logo" /></svg>
+        <p class="text-sm text-slate-600 dark:text-slate-400">© <span id="year">2026</span> CanVibe. Independent fan &amp; educational catalog. Not affiliated with any beverage brand.</p>
+      </div>
+      <nav aria-label="Footer navigation" class="flex flex-wrap gap-4 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="#home" class="hover:text-lime-700 dark:hover:text-volt-400">Home</a>
+        <a href="#catalog" class="hover:text-lime-700 dark:hover:text-volt-400">Flavor Finder</a>
+        <a href="#about" class="hover:text-lime-700 dark:hover:text-volt-400">Flavor Science</a>
+        <a href="#contact" class="hover:text-lime-700 dark:hover:text-volt-400">Suggest a Flavor</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ===================== Vibe Match Quiz Modal ===================== -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="quiz-title">
+    <div class="absolute inset-0 bg-ink-950/70 backdrop-blur-sm" data-close-quiz></div>
+    <div class="relative w-full max-w-2xl animate-fade-up overflow-hidden rounded-t-[2rem] bg-white shadow-2xl dark:bg-ink-800 sm:rounded-[2rem]">
+      <div class="h-1.5 w-full bg-slate-100 dark:bg-white/5"><div id="quiz-progress" class="h-full w-1/3 bg-gradient-to-r from-volt-400 to-aqua-500 transition-all duration-500"></div></div>
+      <div class="p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p id="quiz-step-label" class="text-xs font-bold uppercase tracking-widest text-slate-600 dark:text-slate-400">Step 1 of 3</p>
+            <h2 id="quiz-title" class="mt-1 font-display text-3xl uppercase tracking-wide">Vibe Match</h2>
+          </div>
+          <button type="button" data-close-quiz class="grid h-10 w-10 place-items-center rounded-full border border-slate-200 transition hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5" aria-label="Close quiz"><i data-lucide="x" class="h-5 w-5"></i></button>
+        </div>
+        <div id="quiz-body" class="mt-6"><!-- rendered by app.js --></div>
+        <div class="mt-8 flex items-center justify-between gap-3">
+          <button type="button" id="quiz-back" class="inline-flex items-center gap-1 rounded-full px-4 py-2.5 font-semibold text-slate-600 transition hover:bg-slate-100 disabled:invisible dark:text-slate-300 dark:hover:bg-white/5"><i data-lucide="chevron-left" class="h-5 w-5"></i> Back</button>
+          <button type="button" id="quiz-next" class="inline-flex items-center gap-2 rounded-full bg-volt-400 px-6 py-3 font-bold text-ink-900 transition hover:bg-volt-300 disabled:cursor-not-allowed disabled:opacity-40" disabled>Next <i data-lucide="arrow-right" class="h-5 w-5"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 translate-y-4 rounded-full bg-ink-900 px-5 py-3 text-sm font-semibold text-white opacity-0 shadow-2xl transition-all duration-300 dark:bg-white dark:text-ink-900" role="status" aria-live="polite"></div>
+
+  <!-- ===================== Third-party libraries (CDN) ===================== -->
+  <!-- Swiper JS is loaded on demand by app.js when the carousel nears the viewport -->
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- App entry (ES module; imports js/can3d.js) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

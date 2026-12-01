@@ -1,0 +1,15 @@
+{
+  "name": "canvibe",
+  "version": "1.1.0",
+  "private": true,
+  "description": "CanVibe: a flavor-first energy drink finder with a live 3D can preview (HTML5, Tailwind CSS, vanilla JS, Three.js).",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i src/input.css -o css/tailwind.css --minify",
+    "watch:css": "tailwindcss -c tailwind.config.js -i src/input.css -o css/tailwind.css --watch",
+    "start": "npx --yes serve . -l 5173"
+  },
+  "devDependencies": {
+    "@tailwindcss/forms": "^0.5.9",
+    "tailwindcss": "^3.4.17"
+  }
+}

@@ -1,0 +1,144 @@
+# CanVibe CI/CD
+# - Every push / pull request to main: rebuild Tailwind CSS, validate HTML (W3C Nu checker),
+#   CSS, JSON and JavaScript syntax, and check SEO files.
+# - Every push to main that passes validation: deploy the static site to Vercel (production).
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   VERCEL_TOKEN       – token from https://vercel.com/account/tokens
+#   VERCEL_ORG_ID      – "orgId" from .vercel/project.json after running `vercel link` locally
+#   VERCEL_PROJECT_ID  – "projectId" from the same file
+# If the secrets are missing, the deploy job is skipped with a warning instead of failing.
+
+name: Validate & Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate HTML, CSS, JSON & JS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java (for the W3C Nu HTML Checker)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install build tools
+        run: npm install --no-save tailwindcss@3.4.17 @tailwindcss/forms@0.5.9 vnu-jar@26.11.20
+
+      - name: Rebuild Tailwind CSS and check the committed file is current
+        run: |
+          npm run build:css
+          if ! git diff --quiet -- css/tailwind.css; then
+            echo "::warning::css/tailwind.css was out of date. Run 'npm run build:css' locally and commit the result."
+          fi
+
+      - name: Validate HTML (W3C Nu HTML Checker)
+        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only index.html 404.html
+
+      - name: Validate compiled CSS
+        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar --css --errors-only css/tailwind.css
+
+      - name: Validate JSON
+        run: |
+          for f in data.json vercel.json package.json; do
+            echo "Checking $f"
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
+          done
+          node -e "
+            const d = require('./data.json');
+            if (!Array.isArray(d.drinks) || d.drinks.length < 12) throw new Error('data.json needs at least 12 drinks');
+            const ids = new Set(d.drinks.map(x => x.id));
+            if (ids.size !== d.drinks.length) throw new Error('Duplicate drink ids in data.json');
+            console.log('data.json OK:', d.drinks.length, 'drinks');
+          "
+
+      - name: Check JavaScript syntax (ES modules)
+        run: |
+          for f in js/*.js; do
+            echo "Checking $f"
+            node --experimental-default-type=module --check "$f"
+          done
+
+      - name: Check local files and SEO essentials
+        run: |
+          missing=0
+          for path in $(grep -oE '(src|href)="(css|js|assets)/[^"#?]+"' index.html | sed -E 's/^[a-z]+="//; s/"$//' | sort -u); do
+            if [ ! -f "$path" ]; then echo "::error::Missing file $path"; missing=1; fi
+          done
+          for f in robots.txt sitemap.xml 404.html; do
+            if [ ! -f "$f" ]; then echo "::error::Missing $f"; missing=1; fi
+          done
+          grep -q '<meta name="description"' index.html || { echo "::error::No meta description"; missing=1; }
+          grep -q '<link rel="canonical"' index.html || { echo "::error::No canonical link"; missing=1; }
+          grep -q 'property="og:image"' index.html || { echo "::error::No og:image"; missing=1; }
+          exit $missing
+
+  deploy:
+    name: Deploy to Vercel (production)
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check that the Vercel secrets exist
+        id: secrets
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::warning::Vercel secrets are not set (Settings > Secrets and variables > Actions). Deploy skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Vercel CLI
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel project settings
+        if: steps.secrets.outputs.ready == 'true'
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build
+        if: steps.secrets.outputs.ready == 'true'
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "Deployed to $url"
+          echo "### Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
