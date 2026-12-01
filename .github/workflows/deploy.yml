@@ -31,21 +31,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
       - name: Set up Java (for the W3C Nu HTML Checker)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
 
       - name: Install build tools
-        run: npm install --no-save tailwindcss@3.4.17 @tailwindcss/forms@0.5.9 vnu-jar@26.11.20
+        run: npm install --no-save tailwindcss@3.4.19 @tailwindcss/forms@0.5.11 vnu-jar@26.11.20
 
       - name: Rebuild Tailwind CSS and check the committed file is current
         run: |
@@ -106,7 +106,7 @@ jobs:
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Check that the Vercel secrets exist
         id: secrets
@@ -120,7 +120,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.secrets.outputs.ready == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
 
