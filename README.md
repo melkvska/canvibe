@@ -4,7 +4,7 @@ CanVibe is a single page web app for finding an energy drink by how it tastes. Y
 
 It is an independent, educational fan project. All drink names, labels and logos are original and fictional. It is not affiliated with any beverage brand.
 
-- **Live site:** `https://<your-project>.vercel.app` *(add after deploying)*
+- **Live site:** https://canvibe-seven.vercel.app
 - **Repository:** `https://github.com/<your-account>/canvibe` *(add after pushing)*
 
 ## Features
@@ -68,11 +68,11 @@ npm run watch:css    # rebuild on every save while developing
 
 ## Deploy (GitHub Actions → Vercel)
 
-1. Push the project to a GitHub repository (branch `main`).
-2. In Vercel, import the repository once, or run `vercel link` locally to create `.vercel/project.json`.
-3. In GitHub, go to **Settings → Secrets and variables → Actions** and add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`.
-4. Every push to `main` now runs the checks and deploys to production. Pull requests only run the checks.
-5. Replace `canvibe.vercel.app` in `index.html`, `robots.txt` and `sitemap.xml` with your real domain.
+1. Push the project to a GitHub repository (branch `main`). This project lives at https://github.com/melkvska/canvibe.
+2. In Vercel, import the repository (Framework preset: Other). Vercel's Git integration then deploys every push to `main` and makes a preview for every pull request. This is how the live site is deployed.
+3. GitHub Actions runs the checks (HTML, CSS, JSON, JS) on every push and pull request. Its deploy job runs only if you add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` under **Settings → Secrets and variables → Actions**; otherwise it skips with a warning. Use one deploy method, not both.
+4. A failing check shows up as a red ✗ on the commit in GitHub.
+5. The live site is https://canvibe-seven.vercel.app. If the domain changes, update it in `index.html`, `robots.txt` and `sitemap.xml`.
 
 ### Analytics
 
