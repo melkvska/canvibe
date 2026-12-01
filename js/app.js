@@ -192,7 +192,7 @@ const PROFILES = {
 };
 
 const ROUTES = {
-  home: { title: 'CanVibe | Flavor-First Energy Drink Finder & 3D Digital Shelf', description: 'Find your energy drink by flavor. Filter original flavor profiles, spin a live 3D can and match your mood with the Vibe Match quiz.' },
+  home: { title: 'CanVibe | Energy Drink Finder by Flavor, in 3D', description: 'Find your energy drink by flavor. Filter original flavor profiles, spin a live 3D can and match your mood with the Vibe Match quiz.' },
   catalog: { title: 'Flavor Finder & 3D Catalog | CanVibe', description: 'Filter energy drinks by flavor profile, sugar, carbonation and caffeine. Preview every can in interactive 3D and find where to buy in Ukraine.' },
   about: { title: 'About & Flavor Science | CanVibe', description: 'How CanVibe categorizes energy drink flavors: sweetness scale, caffeine levels, carbonation and the science of taste.' },
   contact: { title: 'Suggest a Flavor | CanVibe', description: 'Send your flavor idea or feedback to CanVibe. Tell us the energy drink flavor the shelf is missing.' }
